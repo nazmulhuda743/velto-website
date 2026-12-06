@@ -11,8 +11,8 @@ import { configuredMetaPixelId } from "@/lib/meta-pixel/config";
  * - Google Tag Manager (GA4 inside it), only when a syntactically valid container ID is configured
  *   AND the visitor has granted Analytics or Marketing consent. The GA4 tag must also require its
  *   Consent Mode signal (analytics_storage) — see docs/technical/COMMAND-CENTER.md.
- * - Meta Pixel, only when NEXT_PUBLIC_META_PIXEL_ID is set AND the visitor has granted Marketing
- *   consent. It is loaded here, not through GTM, so its event map is versioned with the site
+ * - Meta Pixel, when NEXT_PUBLIC_META_PIXEL_ID is set, on an opt-out basis: it runs unless the
+ *   visitor has turned Marketing off. It is loaded here, not through GTM, so its event map is versioned with the site
  *   (src/lib/meta-pixel/events.ts). GTM must not contain a Meta Pixel tag as well.
  *
  * - Google Ads tag (gtag.js), only when the visitor has granted Marketing consent. It sends the two

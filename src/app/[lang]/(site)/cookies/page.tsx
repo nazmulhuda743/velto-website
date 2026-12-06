@@ -191,9 +191,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          On your first visit the website asks before it uses anything that isn&apos;t essential. Until you choose, only
-          essential cookies are used. Google Tag Manager, Google Analytics and Meta Pixel are not loaded, and Velto&apos;s
-          own website measurement records nothing about your visit.
+          On your first visit the website asks for your cookie choice. Until you choose, Google Tag Manager and Google
+          Analytics are not loaded, and Velto&apos;s own website measurement records nothing about your visit. Meta Pixel
+          is the exception: it runs from your first visit unless you reject it or turn Marketing off.
         </p>
         <p>
           You can accept all, reject everything that isn&apos;t essential, or choose Analytics and Marketing separately in
@@ -241,7 +241,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Only with your permission. Advertising measurement shows Velto which Facebook and Instagram ads lead to real
+          On unless you turn it off. Advertising measurement shows Velto which Facebook and Instagram ads lead to real
           enquiries, and may be used to show you relevant Velto ads. With Marketing allowed, an advertising click
           identifier from the ad you clicked can also travel with your booking or quote. Meta handles this information under
           its own terms.
@@ -257,7 +257,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Velto uses Google Tag Manager to manage Google Analytics. Tag Manager itself is loaded only after you allow
-          Analytics or Marketing. Meta Pixel is loaded only after you allow Marketing.
+          Analytics or Marketing. Meta Pixel runs unless you turn Marketing off. Once you reject it, it stops sending anything.
         </p>
         <p>
           The website also sends Google Consent Mode signals: before you choose, analytics and advertising storage are set

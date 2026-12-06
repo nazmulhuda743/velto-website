@@ -1,8 +1,8 @@
 /**
  * Browser runtime for the Meta Pixel. The only module that calls fbq().
  *
- * - Loaded once, asynchronously, and only after the visitor allows Marketing (the consent gate is
- *   src/components/consent/MetaPixel.tsx). Before that, nothing is queued and nothing is sent.
+ * - Loaded once, asynchronously, unless the visitor has turned Marketing off (opt-out; the gate is
+ *   src/components/consent/MetaPixel.tsx). After a Reject, nothing more is sent.
  * - Events arrive from one place: track() in src/components/layout/Analytics.tsx, the site's
  *   single analytics choke point. Components never call this module directly, so a click can
  *   only produce the Meta events its one analytics event maps to (src/lib/meta-pixel/events.ts).
@@ -105,7 +105,7 @@ export function startMetaPixel(id: string) {
   window.fbq!("set", "autoConfig", false, id);
   window.fbq!("init", id);
   state = "on";
-  // The page_view for the current page usually happened before consent: send it now.
+  // The page_view for the current page may have happened before the Pixel started: send it now.
   sendPage(window.location.pathname);
 }
 
