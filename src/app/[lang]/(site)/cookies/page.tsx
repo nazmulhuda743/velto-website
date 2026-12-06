@@ -180,14 +180,15 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Cookies set by Velto are <strong>first-party</strong> cookies. Cookies set by Google or Meta are{" "}
-          <strong>third-party</strong> cookies. They are used only in the categories you allow.
+          <strong>third-party</strong> cookies. Google&apos;s are used only in the categories you allow. Meta&apos;s are
+          used unless you turn Marketing off.
         </p>
       </>
     ),
   },
   {
     id: "choice",
-    title: "Your choice comes first",
+    title: "Your choice",
     body: (
       <>
         <p>
@@ -336,7 +337,7 @@ export default function CookiesPage() {
         </p>
       }
       summary={[
-        <>Only essential cookies run until you make a choice.</>,
+        <>Until you make a choice, only essential cookies and Meta Pixel run. Rejecting turns Meta Pixel off.</>,
         <>Analytics and Marketing are separate choices, and rejecting them never limits what you can do on the site.</>,
         <>Velto&apos;s own measurement never records your name, phone number, form answers or IP address.</>,
         <>You can change your choice at any time from Cookie settings in the footer.</>,
