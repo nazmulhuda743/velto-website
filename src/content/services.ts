@@ -371,11 +371,12 @@ export const SERVICE_PAGES: ServiceContent[] = [
     slug: "curtain-cleaning",
     name: "Curtain Cleaning",
     whenToChoose: "Curtains from any room, normal or heavy.",
-    overviewFact: "Priced per sq ft · amount confirmed before pickup",
+    overviewFact: "Priced per sq ft · free take-down and rehang",
     h1: "Curtain cleaning, priced by the square foot.",
     h1Highlight: "priced by the square foot",
     intro: [
       "Velto prices curtains per square foot, with separate rates for normal and heavy curtains. Tell us how many panels you have and roughly how big they are. We'll help you work out the price and confirm it when measurement or condition needs checking.",
+      "We take the curtains down at your home when we collect them and hang them back up when we return them. There is no extra charge for this.",
     ],
     image: IMAGES.household,
     primary: "quote",
@@ -413,9 +414,9 @@ export const SERVICE_PAGES: ServiceContent[] = [
           { title: "Tell us what you have", copy: "Send the number of panels and their approximate size, plus a photo on WhatsApp if it helps." },
           { title: "Price guidance", copy: "We guide you on the price from Velto's current rates." },
           { title: "Confirmation", copy: "We confirm the final amount when measurement or condition needs checking." },
-          { title: "Pickup", copy: "We collect the curtains from your address in Uttara." },
+          { title: "Take-down and pickup", copy: "We take the curtains down at your address in Uttara and collect them. No extra charge." },
           { title: "Checked in and tagged", copy: "Each panel is tagged to your order at intake." },
-          { title: "Cleaned, checked and returned", copy: "Curtains are cleaned for the booked service, checked, packed and delivered back." },
+          { title: "Cleaned, checked and rehung", copy: "Curtains are cleaned for the booked service, checked, brought back and hung up again, at no extra charge." },
         ],
       },
     ],
@@ -429,6 +430,10 @@ export const SERVICE_PAGES: ServiceContent[] = [
             "Heavier curtains have their own rate.",
             "If you're not sure which yours are, send a photo on WhatsApp and Velto will tell you.",
           ],
+        },
+        {
+          q: "Do you take the curtains down and hang them back up?",
+          a: ["Yes. Velto takes the curtains down when we collect them and hangs them back up when we return them, at no extra charge."],
         },
         {
           q: "How long does curtain cleaning take?",
@@ -445,7 +450,7 @@ export const SERVICE_PAGES: ServiceContent[] = [
     meta: {
       title: "Curtain Cleaning in Uttara, Priced per Sq Ft | Velto",
       description:
-        "Curtain (porda) cleaning in Uttara with pickup from your door. See the current per-square-foot rates for normal and heavy curtains, then request a quote.",
+        "Curtain (porda) cleaning in Uttara. We take them down, clean them and hang them back up at no extra charge. See per-square-foot rates and request a quote.",
     },
   },
   {
