@@ -10,6 +10,7 @@ const {
   buttonLocation,
   metaService,
   validMetaPixelId,
+  metaPixelAllowed,
 } = require("../.foundation-test-build/meta-pixel/events.js");
 
 const names = (calls) => calls.map((c) => `${c.kind}:${c.name}`);
@@ -146,4 +147,12 @@ test("the B999 blanket page is a blanket service page for Meta: ViewContent on l
   );
   assert.ok(all.some((c) => c.name === "InitiateCheckout") && all.some((c) => c.name === "Lead") && all.some((c) => c.name === "Contact"));
   assert.ok(!all.some((c) => c.name === "Purchase"));
+});
+
+test("Meta Pixel runs opt-out: on until the visitor turns Marketing off, never for staff", () => {
+  assert.equal(metaPixelAllowed(null, false), true);
+  assert.equal(metaPixelAllowed({ marketing: true }, false), true);
+  assert.equal(metaPixelAllowed({ marketing: false }, false), false);
+  assert.equal(metaPixelAllowed(null, true), false);
+  assert.equal(metaPixelAllowed({ marketing: true }, true), false);
 });

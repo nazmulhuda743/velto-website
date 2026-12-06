@@ -85,7 +85,7 @@ export const en = {
   consent: {
     bannerTitle: "Cookies on the Velto website",
     bannerLead: "Cookies. ",
-    bannerBody: "Essential cookies keep the site working. With your OK, Velto also measures visits and ads.",
+    bannerBody: "Essential cookies keep the site working. Velto measures its ads unless you say no, and measures visits with your OK.",
     reject: "Reject",
     accept: "Accept",
     manage: "Manage preferences",
@@ -101,7 +101,7 @@ export const en = {
       "Google Analytics and Velto's own anonymous website measurement: which pages and services are viewed, price searches and where visitors leave. No names, phone numbers or form answers.",
     marketing: "Marketing",
     marketingBody:
-      "Meta Pixel and advertising measurement, so Velto can see which Facebook and Instagram ads lead to bookings and show relevant ads.",
+      "Meta Pixel and advertising measurement, so Velto can see which Facebook and Instagram ads lead to bookings and show relevant ads. On unless you turn it off.",
     rejectAll: "Reject non-essential",
     acceptAll: "Accept all",
     save: "Save choices",

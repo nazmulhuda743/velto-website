@@ -63,6 +63,16 @@ export function metaPagePath(pathname: string): string {
  */
 const META_EXCLUDED = /^\/(?:account|auth|r|i|track)(?:\/|$)|^\/app\/.|^\/(?:login|signup|forgot-password|reset-password)\/?$/;
 
+/**
+ * Opt-out model: the Pixel runs for every visitor until they say no. A visitor who has not made a
+ * cookie choice yet counts as allowed; one who turned Marketing off (Reject, or Marketing off in
+ * Manage preferences) is never sent anything. Velto staff browsers are never measured.
+ */
+export function metaPixelAllowed(consent: { marketing: boolean } | null, staffBrowser: boolean): boolean {
+  if (staffBrowser) return false;
+  return consent ? consent.marketing : true;
+}
+
 export function isMetaExcludedPath(pathname: string): boolean {
   const path = pathname.split(/[?#]/, 1)[0].replace(LOCALE_PREFIX, "") || "/";
   return META_EXCLUDED.test(path);

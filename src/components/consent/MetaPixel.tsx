@@ -5,11 +5,12 @@ import { useEffect } from "react";
 import { CONSENT_CHANGE_EVENT, isStaffBrowser, readConsent } from "@/lib/analytics/client";
 import { isPrivatePath } from "@/lib/analytics/private-paths";
 import { isMetaPixelLoaded, startMetaPixel, stopMetaPixel } from "@/lib/meta-pixel/client";
-import { isMetaExcludedPath } from "@/lib/meta-pixel/events";
+import { isMetaExcludedPath, metaPixelAllowed } from "@/lib/meta-pixel/events";
 
 /**
- * Starts the Meta Pixel when the visitor allows Marketing: immediately on a return visit with that
- * consent saved, or the moment they choose it. Withdrawing Marketing stops all sending.
+ * Starts the Meta Pixel on every public page (opt-out model): straight away for a visitor who has
+ * not made a cookie choice, and for one who allowed Marketing. Rejecting, or turning Marketing off
+ * in Manage preferences, stops all sending at once and keeps it off on later visits.
  *
  * Customer-account and sign-in pages never start it. Like ConsentGatedTagManager, a loaded Pixel
  * can't be unloaded, so moving onto one of those pages client-side reloads the document.
@@ -24,7 +25,7 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
     }
     const apply = () => {
       // Per-customer link pages (/r/, /i/, /track) don't start it either; it starts on the next page.
-      if (!readConsent()?.marketing || isStaffBrowser()) stopMetaPixel();
+      if (!metaPixelAllowed(readConsent(), isStaffBrowser())) stopMetaPixel();
       else if (!isMetaExcludedPath(window.location.pathname)) startMetaPixel(pixelId);
     };
     apply();
