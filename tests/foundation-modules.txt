@@ -34,3 +34,4 @@ src/lib/popular-prices.ts
 src/lib/meta-pixel/events.ts
 src/lib/google-ads/events.ts
 src/lib/careers.ts
+src/lib/opening-hours.ts
