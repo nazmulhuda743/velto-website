@@ -15,8 +15,9 @@ import { isMetaExcludedPath, metaPixelAllowed } from "@/lib/meta-pixel/events";
  * Customer-account and sign-in pages never start it. Like ConsentGatedTagManager, a loaded Pixel
  * can't be unloaded, so moving onto one of those pages client-side reloads the document.
  */
-export function MetaPixel({ pixelId }: { pixelId: string }) {
+export function MetaPixel({ pixelIds }: { pixelIds: string[] }) {
   const pathname = usePathname();
+  const idsKey = pixelIds.join(",");
 
   useEffect(() => {
     if (isPrivatePath(pathname)) {
@@ -26,12 +27,12 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
     const apply = () => {
       // Per-customer link pages (/r/, /i/, /track) don't start it either; it starts on the next page.
       if (!metaPixelAllowed(readConsent(), isStaffBrowser())) stopMetaPixel();
-      else if (!isMetaExcludedPath(window.location.pathname)) startMetaPixel(pixelId);
+      else if (!isMetaExcludedPath(window.location.pathname)) startMetaPixel(idsKey.split(","));
     };
     apply();
     window.addEventListener(CONSENT_CHANGE_EVENT, apply);
     return () => window.removeEventListener(CONSENT_CHANGE_EVENT, apply);
-  }, [pixelId, pathname]);
+  }, [idsKey, pathname]);
 
   return null;
 }

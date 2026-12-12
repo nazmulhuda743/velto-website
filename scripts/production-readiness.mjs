@@ -178,10 +178,10 @@ async function main() {
   const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
   if (!pixel) {
     console.log("INFO NEXT_PUBLIC_META_PIXEL_ID is optional and not configured in this process");
-  } else if (/^\d{10,20}$/.test(pixel)) {
+  } else if (pixel.split(",").map((p) => p.trim()).every((p) => /^\d{10,20}$/.test(p)) && pixel.split(",").length <= 3) {
     pass("Meta Pixel ID syntax");
   } else {
-    fail("NEXT_PUBLIC_META_PIXEL_ID is set but is not a numeric Meta Pixel (dataset) ID");
+    fail("NEXT_PUBLIC_META_PIXEL_ID is set but is not one to three comma-separated numeric Meta Pixel (dataset) IDs");
   }
 
   if (!supabaseUrl || !secretKey || failures.length) {

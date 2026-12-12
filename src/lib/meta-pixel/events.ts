@@ -199,3 +199,16 @@ export function validMetaPixelId(value: string | undefined): string | null {
   const v = value?.trim();
   return v && /^\d{10,20}$/.test(v) ? v : null;
 }
+
+/**
+ * One or more Pixel IDs, separated by commas (for example while moving to a Pixel owned by a
+ * different Business Manager, both receive the same events). Duplicates are dropped. If any entry
+ * is not a valid ID the whole value is rejected, so a typo can't silently send to only one Pixel.
+ */
+export function validMetaPixelIds(value: string | undefined): string[] {
+  const parts = (value ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  if (!parts.length || parts.length > 3) return [];
+  const ids = parts.map((p) => validMetaPixelId(p));
+  if (ids.some((id) => id === null)) return [];
+  return [...new Set(ids as string[])];
+}

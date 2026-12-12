@@ -1,6 +1,11 @@
-import { validMetaPixelId } from "./events";
+import { validMetaPixelIds } from "./events";
 
-/** The configured Meta Pixel (dataset) ID, or null when missing or not numeric. Public by design. */
+/** The configured Meta Pixel (dataset) IDs, comma-separated in the env. Empty when missing or invalid. Public by design. */
+export function configuredMetaPixelIds() {
+  return validMetaPixelIds(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+}
+
+/** The first configured Pixel ID, or null when none is configured. */
 export function configuredMetaPixelId() {
-  return validMetaPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+  return configuredMetaPixelIds()[0] ?? null;
 }
