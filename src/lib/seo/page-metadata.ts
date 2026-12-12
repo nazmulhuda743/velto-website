@@ -8,8 +8,8 @@ import { banglaIndexable, localizeHref } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/server";
 import { getSiteContent } from "../site-content";
 
-/** The generated brand card (src/app/opengraph-image.tsx). */
-const DEFAULT_SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630 };
+/** The brand card (public/og/velto-share.png, 1200×630, the old generated card saved as a file). */
+const DEFAULT_SHARE_IMAGE = { url: "/og/velto-share.png", width: 1200, height: 630 };
 
 /**
  * Pages with their own share card (public/images/share, made by scripts/generate-share-images.mjs):

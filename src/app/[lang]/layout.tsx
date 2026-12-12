@@ -24,9 +24,8 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   const { lang } = await params;
   await loadCopy();
   const t = dictionary(isLocale(lang) ? lang : "en").meta;
-  // The brand cards live at the app root (opengraph-image.tsx, twitter-image.tsx), outside this
-  // root layout, so Next.js doesn't attach them here: name them explicitly for every page that
-  // doesn't set its own (pageMetadata() does).
+  // The brand card is a static file (public/og/velto-share.png, 1200×630), named explicitly for
+  // every page that doesn't set its own (pageMetadata() does).
   const card = { width: 1200, height: 630, type: "image/png", alt: t.shareImageAlt };
   return {
     metadataBase: new URL(SITE_URL),
@@ -43,13 +42,13 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       siteName: t.siteName,
       title: t.title,
       description: t.description,
-      images: [{ url: "/opengraph-image", ...card }],
+      images: [{ url: "/og/velto-share.png", ...card }],
     },
     twitter: {
       card: "summary_large_image",
       title: t.title,
       description: t.description,
-      images: [{ url: "/twitter-image", ...card }],
+      images: [{ url: "/og/velto-share.png", ...card }],
     },
   };
 }

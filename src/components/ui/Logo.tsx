@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import Image from "next/image";
 import { getSiteContent } from "@/lib/site-content";
 
@@ -10,25 +8,17 @@ import { getSiteContent } from "@/lib/site-content";
 const LOGO = "/brand/velto-logo.png";
 const LOGO_WHITE = "/brand/velto-logo-white.png";
 
-/** Sizes already read: the built-in artwork doesn't change while the server runs. */
-const sizes = new Map<string, { width: number; height: number } | null>();
+/**
+ * Intrinsic size of the built-in artwork, so the ratio always matches it. Fixed here rather than
+ * read from disk at render time: the Cloudflare Worker that serves the site has no filesystem.
+ * Update these if the files in public/brand change (the size is in the PNG header).
+ */
+const SIZES: Record<string, { width: number; height: number }> = {
+  [LOGO]: { width: 1982, height: 673 },
+  [LOGO_WHITE]: { width: 368, height: 126 },
+};
 
-/** Reads intrinsic size from the PNG header so the ratio always matches the artwork (once per file). */
-function pngSize(publicPath: string): { width: number; height: number } | null {
-  const known = sizes.get(publicPath);
-  if (known !== undefined) return known;
-  const file = path.join(process.cwd(), "public", publicPath);
-  let size: { width: number; height: number } | null = null;
-  if (fs.existsSync(file)) {
-    const header = Buffer.alloc(24);
-    const fd = fs.openSync(file, "r");
-    fs.readSync(fd, header, 0, 24, 0);
-    fs.closeSync(fd);
-    size = { width: header.readUInt32BE(16), height: header.readUInt32BE(20) };
-  }
-  sizes.set(publicPath, size);
-  return size;
-}
+const pngSize = (publicPath: string) => SIZES[publicPath] ?? null;
 
 type LogoProps = {
   /** Rendered height in px; width follows the artwork's ratio. */

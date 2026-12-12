@@ -53,6 +53,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // One id per build, inlined at build time: the service worker uses it as its cache version.
+  // Vercel and Cloudflare Workers Builds each provide their own; a local build falls back to the time.
+  env: {
+    VELTO_BUILD_VERSION:
+      process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || process.env.WORKERS_CI_COMMIT_SHA || `local-${Date.now()}`,
+  },
   // AGENTS.md is project-owned (Marchitect build instructions); do not let Next.js edit it.
   agentRules: false,
   devIndicators: false,
@@ -101,6 +107,9 @@ const nextConfig: NextConfig = {
       moved("/reset-password", "/login"),
       moved("/bn/forgot-password", "/bn/login"),
       moved("/bn/reset-password", "/bn/login"),
+      // The share card used to be generated at these paths; links already shared keep working.
+      to("/opengraph-image", "/og/velto-share.png"),
+      to("/twitter-image", "/og/velto-share.png"),
     ];
   },
   /**
@@ -137,3 +146,7 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Lets `next dev` use local versions of Cloudflare bindings. No effect on Vercel builds.
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();

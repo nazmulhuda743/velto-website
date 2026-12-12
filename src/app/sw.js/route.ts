@@ -10,7 +10,8 @@ import { swCanStore, swOfflinePage, swStrategy } from "@/lib/pwa/sw-rules";
  */
 export const dynamic = "force-dynamic";
 
-const VERSION = (process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "dev").slice(0, 24);
+// Fixed at build time in next.config.ts (env.VELTO_BUILD_VERSION), so it is set on any host.
+const VERSION = (process.env.VELTO_BUILD_VERSION || "dev").slice(0, 24);
 const ENABLED = process.env.NEXT_PUBLIC_PWA_ENABLED !== "false";
 
 const KILL = `
