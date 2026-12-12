@@ -10,6 +10,7 @@ const {
   buttonLocation,
   metaService,
   validMetaPixelId,
+  validMetaPixelIds,
   metaPixelAllowed,
 } = require("../.foundation-test-build/meta-pixel/events.js");
 
@@ -137,6 +138,16 @@ test("service and Pixel ID normalisation", () => {
   assert.equal(validMetaPixelId("PASTE_META_PIXEL_ID_HERE"), null);
   assert.equal(validMetaPixelId(""), null);
   assert.equal(validMetaPixelId(undefined), null);
+});
+
+test("several Pixel IDs: comma-separated, deduplicated, and all-or-nothing", () => {
+  assert.deepEqual(validMetaPixelIds("1572691373844990"), ["1572691373844990"]);
+  assert.deepEqual(validMetaPixelIds(" 1572691373844990 , 28841158055514208 "), ["1572691373844990", "28841158055514208"]);
+  assert.deepEqual(validMetaPixelIds("1572691373844990,1572691373844990"), ["1572691373844990"]);
+  assert.deepEqual(validMetaPixelIds("1572691373844990,PASTE_HERE"), []);
+  assert.deepEqual(validMetaPixelIds("1572691373844990,,"), ["1572691373844990"]);
+  assert.deepEqual(validMetaPixelIds(""), []);
+  assert.deepEqual(validMetaPixelIds(undefined), []);
 });
 
 test("the B999 blanket page is a blanket service page for Meta: ViewContent on load, Lead and InitiateCheckout as usual, never Purchase", () => {

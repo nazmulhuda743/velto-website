@@ -9,7 +9,7 @@ import { isAnalyticsWritesEnabled } from "../analytics/store";
 import { getOpsGateway } from "../integrations/ops/server";
 import { isPricingConfigured } from "../integrations/pricing/server";
 import { configuredGtmId } from "../gtm";
-import { configuredMetaPixelId } from "../meta-pixel/config";
+import { configuredMetaPixelIds } from "../meta-pixel/config";
 import { getSiteContent } from "../site-content";
 import { SITE_URL as METADATA_ORIGIN } from "../site-url";
 import { SITE_URL as SEO_ORIGIN } from "../seo/site";
@@ -192,9 +192,9 @@ export async function runHealthChecks(): Promise<HealthCheck[]> {
     id: "meta-pixel",
     group: "Measurement",
     label: "Meta Pixel",
-    status: configuredMetaPixelId() ? "healthy" : "warning",
-    detail: configuredMetaPixelId()
-      ? "Pixel configured; it loads only after Marketing consent. Check Events Manager for live events."
+    status: configuredMetaPixelIds().length ? "healthy" : "warning",
+    detail: configuredMetaPixelIds().length
+      ? `${configuredMetaPixelIds().length === 1 ? "Pixel" : `${configuredMetaPixelIds().length} Pixels`} configured (${configuredMetaPixelIds().join(", ")}); runs unless the visitor turns Marketing off. Check Events Manager for live events.`
       : "NEXT_PUBLIC_META_PIXEL_ID is missing (or not a numeric ID), so Meta ads cannot measure website actions.",
   });
   const ingestion = analytics.state === "ok" ? ingestionState(analytics.data) : null;

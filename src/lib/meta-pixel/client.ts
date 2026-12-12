@@ -32,7 +32,7 @@ declare global {
 
 const SCRIPT_SRC = "https://connect.facebook.net/en_US/fbevents.js";
 
-let pixelId: string | null = null;
+let pixelIds: string[] = [];
 let state: "off" | "on" | "revoked" = "off";
 let lastPagePath: string | undefined;
 let blockedWarned = false;
@@ -43,10 +43,12 @@ const eventId = (name: string) =>
 
 function send(call: MetaCall) {
   const fbq = window.fbq;
-  if (!fbq || !pixelId) return;
+  if (!fbq || !pixelIds.length) return;
   const method = call.kind === "standard" ? "trackSingle" : "trackSingleCustom";
-  // trackSingle* targets only this Pixel, even if another Pixel was initialised on the page.
-  fbq(method, pixelId, call.name, call.params, { eventID: eventId(call.name) });
+  // trackSingle* targets one Pixel at a time. Every configured Pixel gets the same event with the
+  // same eventID, so a future Conversions API can deduplicate against either of them.
+  const id = eventId(call.name);
+  for (const pixelId of pixelIds) fbq(method, pixelId, call.name, call.params, { eventID: id });
 }
 
 function installBase() {
@@ -63,7 +65,7 @@ function installBase() {
   const fbq: Fbq = function () {
     // eslint-disable-next-line prefer-rest-params
     const [method, id] = arguments as unknown as unknown[];
-    if (method === "track" || method === "trackCustom" || (method === "init" && id !== pixelId)) {
+    if (method === "track" || method === "trackCustom" || (method === "init" && !pixelIds.includes(String(id)))) {
       if (!blockedWarned) {
         blockedWarned = true;
         console.warn(`[meta-pixel] Ignored fbq('${String(method)}') from outside src/lib/meta-pixel. Remove any other Meta Pixel code (for example in GTM).`);
@@ -91,8 +93,8 @@ function installBase() {
   document.head.appendChild(script);
 }
 
-/** Start (or resume) the Pixel. Safe to call repeatedly; the base loads once per document. */
-export function startMetaPixel(id: string) {
+/** Start (or resume) the Pixel(s). Safe to call repeatedly; the base loads once per document. */
+export function startMetaPixel(ids: string[]) {
   if (state === "on") return;
   if (state === "revoked") {
     window.fbq?.("consent", "grant");
@@ -100,10 +102,12 @@ export function startMetaPixel(id: string) {
     sendPage(window.location.pathname);
     return;
   }
-  pixelId = id;
+  pixelIds = ids;
   installBase();
-  window.fbq!("set", "autoConfig", false, id);
-  window.fbq!("init", id);
+  for (const id of ids) {
+    window.fbq!("set", "autoConfig", false, id);
+    window.fbq!("init", id);
+  }
   state = "on";
   // The page_view for the current page may have happened before the Pixel started: send it now.
   sendPage(window.location.pathname);
