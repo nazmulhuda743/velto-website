@@ -11,6 +11,8 @@ const {
   metaService,
   validMetaPixelId,
   validMetaPixelIds,
+  metaPixelIdsFrom,
+  VELTO_META_PIXEL_ID,
   metaPixelAllowed,
 } = require("../.foundation-test-build/meta-pixel/events.js");
 
@@ -166,4 +168,14 @@ test("Meta Pixel runs opt-out: on until the visitor turns Marketing off, never f
   assert.equal(metaPixelAllowed({ marketing: false }, false), false);
   assert.equal(metaPixelAllowed(null, true), false);
   assert.equal(metaPixelAllowed({ marketing: true }, true), false);
+});
+
+test("Velto's own Pixel is always added to the env IDs, and off turns everything off", () => {
+  assert.equal(VELTO_META_PIXEL_ID, "28841158055514208");
+  assert.deepEqual(metaPixelIdsFrom("1572691373844990"), ["1572691373844990", "28841158055514208"]);
+  assert.deepEqual(metaPixelIdsFrom("1572691373844990,28841158055514208"), ["1572691373844990", "28841158055514208"]);
+  assert.deepEqual(metaPixelIdsFrom(""), ["28841158055514208"]);
+  assert.deepEqual(metaPixelIdsFrom(undefined), ["28841158055514208"]);
+  assert.deepEqual(metaPixelIdsFrom("typo"), ["28841158055514208"]);
+  assert.deepEqual(metaPixelIdsFrom(" OFF "), []);
 });
