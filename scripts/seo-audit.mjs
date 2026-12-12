@@ -66,17 +66,20 @@ if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) fail(`robots.txt does no
 const disallows = (p) => robots.split("\n").some((line) => line.trim() === `Disallow: ${p}`);
 for (const p of ["/admin", "/account", "/api/"]) if (!disallows(p)) fail(`robots.txt does not disallow ${p}`);
 
-// llms.txt: the plain-text summary for AI assistants, on the production host, no private routes
-{
-  const res = await get("/llms.txt");
+// llms.txt and llms-full.txt: the plain-text summaries for AI assistants, on the production host,
+// no private routes; the short one links the full one, and both state the outlets' open days.
+for (const file of ["/llms.txt", "/llms-full.txt"]) {
+  const res = await get(file);
   const body = await res.text();
-  if (res.status !== 200 || !/^text\/plain/.test(res.headers.get("content-type") ?? "")) fail(`/llms.txt returned ${res.status} ${res.headers.get("content-type")}`);
+  if (res.status !== 200 || !/^text\/plain/.test(res.headers.get("content-type") ?? "")) fail(`${file} returned ${res.status} ${res.headers.get("content-type")}`);
   else {
-    if (!body.startsWith("# ")) fail("/llms.txt does not start with an H1 title");
+    if (!body.startsWith("# ")) fail(`${file} does not start with an H1 title`);
+    if (!/Open every day|Open [A-Z][a-z]+day/.test(body)) fail(`${file} does not state the outlets' open days`);
+    if (file === "/llms.txt" && !body.includes("/llms-full.txt")) fail("/llms.txt does not link /llms-full.txt");
     for (const u of body.match(/\]\((https?:[^)\s]+)\)/g) ?? []) {
       const url = u.slice(2, -1);
-      if (/localhost|127\.0\.0\.1|vercel\.app/.test(url)) fail(`/llms.txt links a non-production host: ${url}`);
-      if (/\/(admin|account|api|auth)(\/|$)/.test(url)) fail(`/llms.txt links a private route: ${url}`);
+      if (/localhost|127\.0\.0\.1|vercel\.app/.test(url)) fail(`${file} links a non-production host: ${url}`);
+      if (/\/(admin|account|api|auth)(\/|$)/.test(url)) fail(`${file} links a private route: ${url}`);
     }
   }
 }
@@ -124,6 +127,11 @@ for (const path of indexable) {
       const data = JSON.parse(block);
       for (const item of [data].flat()) {
         if (!item["@context"]) fail(`${path} JSON-LD block without @context`);
+        // Each outlet states its opening days and hours (owner-confirmed), so search and AI answers can say when it's open.
+        if (item["@type"] === "DryCleaningOrLaundry") {
+          const spec = item.openingHoursSpecification?.[0];
+          if (!spec?.dayOfWeek?.length || !/^\d\d:\d\d$/.test(spec.opens ?? "") || !/^\d\d:\d\d$/.test(spec.closes ?? "")) fail(`${path} outlet schema without opening hours: ${item.name}`);
+        }
         // FAQPage only for questions the page actually shows (in its <summary> accordion).
         if (item["@type"] === "FAQPage") {
           const shown = [...html.matchAll(/<summary\b[\s\S]*?<\/summary>/gi)].map((m) => decode(m[0].replace(/<[^>]+>/g, "")).trim());
@@ -259,5 +267,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `SEO audit passed: ${indexable.length} sitemap pages (canonical, title, description, H1, JSON-LD, og:image; FAQ schema on ${faqPages} matches the page), llms.txt, ${internal.size} internal links, ${PRIVATE.length + 1} private routes and all old-URL redirects. Languages (Bangla ${banglaOn ? "on" : "off"}): ${languageChecks} pages checked for hreflang, canonicals, indexing and ${banglaOn ? "sitemap entries" : "/bn redirects"}.`,
+  `SEO audit passed: ${indexable.length} sitemap pages (canonical, title, description, H1, JSON-LD, og:image; FAQ schema on ${faqPages} matches the page), llms.txt and llms-full.txt, outlet opening hours, ${internal.size} internal links, ${PRIVATE.length + 1} private routes and all old-URL redirects. Languages (Bangla ${banglaOn ? "on" : "off"}): ${languageChecks} pages checked for hreflang, canonicals, indexing and ${banglaOn ? "sitemap entries" : "/bn redirects"}.`,
 );

@@ -1,6 +1,7 @@
 import { IMAGES } from "@/content/mock";
 import type { Location } from "@/content/site";
 import { LOCATIONS, mapListingUrl, SOCIAL_PROFILES } from "@/content/site";
+import { parseHours } from "@/lib/opening-hours";
 import { phoneDisplay } from "@/lib/contact-phone";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
@@ -67,6 +68,17 @@ export const organizationSchema = (phone: string) => ({
 });
 
 /** One outlet as a local business. Street address is split so it isn't repeated in the locality. */
+/** Opening hours for search engines and AI assistants: the outlet's days at its hours, when both are known. */
+function openingHours(location: Location) {
+  const time = parseHours(location.hours);
+  if (!time || !location.openDays?.length) return {};
+  return {
+    openingHoursSpecification: [
+      { "@type": "OpeningHoursSpecification", dayOfWeek: location.openDays.map((d) => `https://schema.org/${d}`), opens: time.opens, closes: time.closes },
+    ],
+  };
+}
+
 export function buildLaundryLocationSchema(location: Location, phone?: string) {
   return {
     "@context": "https://schema.org",
@@ -90,6 +102,7 @@ export function buildLaundryLocationSchema(location: Location, phone?: string) {
     geo: { "@type": "GeoCoordinates", latitude: location.geo.latitude, longitude: location.geo.longitude },
     hasMap: mapListingUrl(location.mapCid),
     areaServed: SERVICE_AREA_SCHEMA,
+    ...openingHours(location),
   };
 }
 

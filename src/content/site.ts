@@ -1,3 +1,4 @@
+import { WEEKDAYS, type Weekday } from "@/lib/opening-hours";
 /**
  * Business facts confirmed in docs/PROJECT-BUILD-SPEC.md (§4, §20, §36).
  * Anything that still needs live verification before launch is marked
@@ -33,6 +34,9 @@ export const GOOGLE_PROOF = {
  */
 export const WHATSAPP_URL = "/go/whatsapp";
 
+/** Both outlets: every day except Tuesday (owner, 12 Dec 2026). */
+const OUTLET_DAYS: readonly Weekday[] = WEEKDAYS.filter((d) => d !== "Tuesday");
+
 export type Location = {
   id: "sector-11" | "sector-18";
   name: string;
@@ -41,6 +45,8 @@ export type Location = {
   reviewCount: number;
   address: string;
   hours: string;
+  /** Days the outlet is open, at `hours` (owner-confirmed 12 Dec 2026: every day except Tuesday). */
+  openDays: readonly Weekday[];
   /** Google Maps directions to the outlet's verified pin (not a text search). */
   directionsUrl: string;
   /** The outlet's own Google Business Profile, where its reviews are. */
@@ -75,6 +81,7 @@ export const LOCATIONS: Location[] = [
     reviewCount: 102,
     address: "House 2, Road 14, Sector 11, Uttara, Dhaka",
     hours: "9:00 AM–10:00 PM",
+    openDays: OUTLET_DAYS,
     directionsUrl: directionsTo(23.8773552, 90.3899795),
     reviewsUrl: mapListingUrl("2437782877757474605"),
     // "Velto, House 2 Road No 14, Dhaka 1230", 5.0 (102)
@@ -89,6 +96,7 @@ export const LOCATIONS: Location[] = [
     reviewCount: 8,
     address: "RUAP, North Side of Gate 1, Poncoboti Bazar, Sector 18, Uttara, Dhaka",
     hours: "10:00 AM–9:00 PM",
+    openDays: OUTLET_DAYS,
     directionsUrl: directionsTo(23.856438, 90.3559709),
     reviewsUrl: mapListingUrl("17437996881917531211"),
     // "Velto, RUAP, North Side of Gate 1, Poncoboti Bazar, Dhaka 1230", 4.9 (8)
