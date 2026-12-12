@@ -205,6 +205,18 @@ export function validMetaPixelId(value: string | undefined): string | null {
  * different Business Manager, both receive the same events). Duplicates are dropped. If any entry
  * is not a valid ID the whole value is rejected, so a typo can't silently send to only one Pixel.
  */
+/**
+ * Velto's own Pixel: the "Velto Website" dataset in the Velto business, connected to the Velto Ad
+ * Account. Public by design, like every Pixel ID. It always receives events unless the env says "off".
+ */
+export const VELTO_META_PIXEL_ID = "28841158055514208";
+
+/** The Pixels the site sends to: the IDs in the env (if valid) plus Velto's own Pixel. "off" turns all off. */
+export function metaPixelIdsFrom(value: string | undefined): string[] {
+  if (value?.trim().toLowerCase() === "off") return [];
+  return [...new Set([...validMetaPixelIds(value), VELTO_META_PIXEL_ID])];
+}
+
 export function validMetaPixelIds(value: string | undefined): string[] {
   const parts = (value ?? "").split(",").map((p) => p.trim()).filter(Boolean);
   if (!parts.length || parts.length > 3) return [];

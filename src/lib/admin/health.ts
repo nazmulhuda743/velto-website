@@ -195,7 +195,7 @@ export async function runHealthChecks(): Promise<HealthCheck[]> {
     status: configuredMetaPixelIds().length ? "healthy" : "warning",
     detail: configuredMetaPixelIds().length
       ? `${configuredMetaPixelIds().length === 1 ? "Pixel" : `${configuredMetaPixelIds().length} Pixels`} configured (${configuredMetaPixelIds().join(", ")}); runs unless the visitor turns Marketing off. Check Events Manager for live events.`
-      : "NEXT_PUBLIC_META_PIXEL_ID is missing (or not a numeric ID), so Meta ads cannot measure website actions.",
+      : "Turned off (NEXT_PUBLIC_META_PIXEL_ID=off), so Meta ads cannot measure website actions.",
   });
   const ingestion = analytics.state === "ok" ? ingestionState(analytics.data) : null;
   const lastEvent = analytics.state === "ok" ? hoursSince(analytics.data.last_event_at) : null;

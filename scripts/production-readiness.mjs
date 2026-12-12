@@ -176,7 +176,7 @@ async function main() {
   }
 
   const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
-  if (!pixel) {
+  if (!pixel || pixel.toLowerCase() === "off") {
     console.log("INFO NEXT_PUBLIC_META_PIXEL_ID is optional and not configured in this process");
   } else if (pixel.split(",").map((p) => p.trim()).every((p) => /^\d{10,20}$/.test(p)) && pixel.split(",").length <= 3) {
     pass("Meta Pixel ID syntax");

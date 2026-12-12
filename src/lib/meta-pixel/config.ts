@@ -1,8 +1,11 @@
-import { validMetaPixelIds } from "./events";
+import { metaPixelIdsFrom } from "./events";
 
-/** The configured Meta Pixel (dataset) IDs, comma-separated in the env. Empty when missing or invalid. Public by design. */
+/**
+ * The Meta Pixel (dataset) IDs the site sends to: any comma-separated IDs in the env plus Velto's
+ * own Pixel (VELTO_META_PIXEL_ID). NEXT_PUBLIC_META_PIXEL_ID=off turns the Pixel off. Public by design.
+ */
 export function configuredMetaPixelIds() {
-  return validMetaPixelIds(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+  return metaPixelIdsFrom(process.env.NEXT_PUBLIC_META_PIXEL_ID);
 }
 
 /** The first configured Pixel ID, or null when none is configured. */
