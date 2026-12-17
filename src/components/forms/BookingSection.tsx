@@ -28,8 +28,20 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
  * shared by the website's /book and the installed app's /app/book. `base` decides where its links
  * lead; inside the app the customer is signed in and already has the app.
  */
-export async function BookingSection({ params, base = "/account" }: { params: Record<string, string | string[] | undefined>; base?: AppBase }) {
-  const service = one(params.service);
+export async function BookingSection({
+  params,
+  base = "/account",
+  fixed,
+}: {
+  params: Record<string, string | string[] | undefined>;
+  base?: AppBase;
+  /**
+   * The form on a service page for one service (curtains): the service is set, the heading is the
+   * section's h2, and sign-in comes back to that page (`returnTo`, e.g. "/services/curtain-cleaning#book-pickup").
+   */
+  fixed?: { service: string; title: string; intro: string; headingId: string; returnTo: string };
+}) {
+  const service = fixed ? fixed.service : one(params.service);
   // Development-only QA hook: simulate the adapter result without any backend.
   const preview = process.env.NODE_ENV !== "production" ? one(params.preview) : undefined;
   const previewOutcome = preview === "success" || preview === "error" ? preview : undefined;
@@ -64,7 +76,7 @@ export async function BookingSection({ params, base = "/account" }: { params: Re
   const firstOrder = account
     ? account.phone && (await firstWebsiteBooking(account.phone)) === "first" ? ("yours" as const) : undefined
     : guest ? ("guest" as const) : undefined;
-  const returnTo = `${base === "/app" ? "/app/book" : "/book"}${service ? `?service=${encodeURIComponent(service)}` : ""}`;
+  const returnTo = fixed ? fixed.returnTo : `${base === "/app" ? "/app/book" : "/book"}${service ? `?service=${encodeURIComponent(service)}` : ""}`;
   const signInHref = guest ? await loginRedirectPath(returnTo) : undefined;
   const locale = await getLocale();
   const f = formText(locale);
@@ -99,7 +111,7 @@ export async function BookingSection({ params, base = "/account" }: { params: Re
       common={f.common}
       intro={
         <>
-          {t.intro}
+          {fixed ? fixed.intro : t.intro}
           {routine ? (
             <span className="mt-3 block t-small font-semibold text-navy" data-routine>
               {t.routineIntro}
@@ -124,6 +136,7 @@ export async function BookingSection({ params, base = "/account" }: { params: Re
         </>
       }
       initialService={service}
+      fixed={fixed ? { service: fixed.service, title: fixed.title, headingId: fixed.headingId } : undefined}
       popularItems={popularItems}
       upsellHints={{ usual, pairs }}
       repeatItems={repeatItems}
