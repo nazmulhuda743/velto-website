@@ -78,7 +78,7 @@ test("popupDue respects the frequency and always shows a new campaign", () => {
 });
 
 test("the popup never opens on booking, sign-in, account, tracking or legal pages", () => {
-  for (const path of ["/book", "/bn/book", "/quote", "/track", "/account", "/account/orders/VEL-1", "/login", "/signup", "/auth/confirm", "/offline", "/cookies", "/privacy", "/terms", "/admin/promo"]) {
+  for (const path of ["/book", "/bn/book", "/quote", "/track", "/account", "/account/orders/VEL-1", "/login", "/signup", "/auth/confirm", "/offline", "/cookies", "/privacy", "/terms", "/admin/promo", "/services/curtain-cleaning", "/bn/services/curtain-cleaning"]) {
     assert.equal(promo.popupExcluded(path), true, path);
   }
   for (const path of ["/", "/bn", "/pricing", "/services/dry-cleaning", "/bn/locations", "/bookmarks", "/about"]) {

@@ -294,6 +294,7 @@ export const SERVICE_PAGES_BN: ServiceContent[] = [
     image: IMAGES.household,
     primary: "quote",
     secondary: "whatsapp",
+    topBar: ["পর্দা নামানো আর আবার লাগানো ফ্রি", "{free} বা তার বেশি অর্ডারে ফ্রি পিকআপ ও ডেলিভারি", "অনলাইনে বুক করুন, দাম নিশ্চিত করতে আমরা ফোন করব"],
     inlineBooking: {
       title: "পর্দার পিকআপ বুক করুন",
       cta: "পর্দার পিকআপ বুক করুন",

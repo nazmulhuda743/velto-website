@@ -102,6 +102,11 @@ export type ServiceContent = {
    */
   inlineBooking?: { title: string; intro: string; /** The page's Book buttons, which jump to the form. */ cta: string };
   /**
+   * This page's own top-bar messages instead of the site-wide offer (owner, 17 Dec 2026: curtains).
+   * "{free}" is the free pickup & delivery threshold. The bar links to the page's form when it has one.
+   */
+  topBar?: string[];
+  /**
    * "At a glance" band under the hero (S1). Restates facts already on the page
    * (overviewFact, the former hero facts, whenToChoose); never a new claim.
    */
@@ -385,6 +390,7 @@ export const SERVICE_PAGES: ServiceContent[] = [
     image: IMAGES.household,
     primary: "quote",
     secondary: "whatsapp",
+    topBar: ["We take your curtains down and hang them back up, free", "Free pickup & delivery on {free}+", "Book online, we call to confirm the price"],
     inlineBooking: {
       title: "Book a curtain pickup",
       cta: "Book a Curtain Pickup",

@@ -1,11 +1,13 @@
 import { headers } from "next/headers";
 import Link from "@/components/i18n/Link";
 import { dictionary } from "@/content/i18n";
-import { keepBanglaSuffixes } from "@/lib/i18n/config";
+import { keepBanglaSuffixes, localDigits, type Locale } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/server";
 import { PATH_HEADER } from "@/lib/app-routes";
 import { barLink, barMessages, promoBarHidden, tickerCopies, tickerSeconds } from "@/lib/promo";
 import { getSiteContent } from "@/lib/site-content";
+import { getServicePage } from "@/content/services";
+import { FREE_DELIVERY_THRESHOLD } from "@/content/site";
 import { TickerControl } from "./TickerControl";
 
 /**
@@ -14,21 +16,32 @@ import { TickerControl } from "./TickerControl";
  * (separated by "|" in the admin), which pauses on hover, focus, the pause button and for
  * readers who prefer reduced motion (they get the still line instead).
  */
+/** A service page's own top bar (ServiceContent.topBar), linking to its booking form when it has one. */
+function pageBar(pathname: string, locale: Locale): { messages: string[]; href: string } | null {
+  const slug = /^\/(?:(?:en|bn)\/)?services\/([a-z0-9-]+)\/?$/.exec(pathname.split(/[?#]/, 1)[0])?.[1];
+  const service = slug ? getServicePage(slug, locale) : undefined;
+  if (!service?.topBar?.length) return null;
+  const free = localDigits(FREE_DELIVERY_THRESHOLD, locale);
+  return { messages: service.topBar.map((m) => m.replace("{free}", free)), href: service.inlineBooking ? "#book-pickup" : "" };
+}
+
 export async function AnnouncementBar() {
   const { announcement } = (await getSiteContent()).settings;
-  if (!announcement.enabled || !announcement.text.trim()) return null;
+  const path = (await headers()).get(PATH_HEADER) ?? "";
   // Campaign pages with a locked price never show the site-wide offer (lib/promo.ts).
-  if (promoBarHidden((await headers()).get(PATH_HEADER) ?? "")) return null;
+  if (promoBarHidden(path)) return null;
   const locale = await getLocale();
+  const own = pageBar(path, locale);
+  if (!own && (!announcement.enabled || !announcement.text.trim())) return null;
   const t = dictionary(locale).promo;
-  const href = barLink(announcement);
+  const href = own ? own.href : barLink(announcement);
   const external = /^https?:\/\//.test(href);
   // Bangla pages show the Bangla text when there is one; otherwise the English, marked as English.
   const onBangla = locale === "bn";
   const bangla = onBangla && announcement.textBn.trim() ? keepBanglaSuffixes(announcement.textBn) : null;
-  const english = onBangla && !bangla;
+  const english = !own && onBangla && !bangla;
   const lang = english ? "en" : undefined;
-  const messages = barMessages(bangla ?? announcement.text);
+  const messages = own ? own.messages : barMessages(bangla ?? announcement.text);
   if (!messages.length) return null;
 
   const wrap = (content: React.ReactNode, className: string) =>
