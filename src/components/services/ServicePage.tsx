@@ -142,7 +142,8 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
   const bookService = service.slug;
   const quoteService = isQuote || service.secondary === "quote" ? service.slug : undefined;
   // Two text buttons stack on mobile; Book + WhatsApp share one row at ~60/40.
-  const stacked = service.secondary === "book" || service.secondary === "quote";
+  // "Book a Curtain Pickup" is too long to share a row with WhatsApp on a phone.
+  const stacked = service.secondary === "book" || service.secondary === "quote" || !!service.inlineBooking;
   const buttonCls = (variant: "primary" | "secondary") =>
     stacked || variant === "secondary" ? "" : "flex-[1.45] max-md:px-4 md:flex-none";
 
@@ -163,7 +164,17 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
     </ButtonLink>
   );
 
-  const primary = isQuote ? quote("service_hero", "primary", source) : book("service_hero", "primary", source);
+  // A page with its own booking form (curtains): every Book button jumps to that form, not to /book.
+  const inline = service.inlineBooking ? `#${INLINE_BOOKING_ID}` : undefined;
+  const primary = inline ? (
+    <ButtonLink href={inline} event="book_pickup_click" placement="service_hero" className={buttonCls("primary")}>
+      {service.inlineBooking?.cta}
+    </ButtonLink>
+  ) : isQuote ? (
+    quote("service_hero", "primary", source)
+  ) : (
+    book("service_hero", "primary", source)
+  );
   const secondary =
     service.secondary === "book"
       ? book("service_hero", "secondary", `${source}-secondary`)
@@ -181,9 +192,16 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
   const slots = service.blocks.length + (formAfter >= 0 ? 1 : 0);
   const toneAt = (i: number) => TONES[(i + (formAfter >= 0 && i > formAfter ? 1 : 0)) % 2];
 
-  const primaryOverride = isQuote
-    ? { href: quoteHref(quoteService, `${source}-final`), label: d.nav.requestQuote, helper: t.quoteHelper }
-    : undefined;
+  const primaryOverride = inline
+    ? { href: inline, label: service.inlineBooking!.cta, event: "book_pickup_click" }
+    : isQuote
+      ? { href: quoteHref(quoteService, `${source}-final`), label: d.nav.requestQuote, helper: t.quoteHelper }
+      : undefined;
+  const stickyPrimary = inline
+    ? { href: inline, label: service.inlineBooking!.cta, event: "book_pickup_click" }
+    : isQuote
+      ? { href: quoteHref(quoteService, `${source}-sticky`), label: d.nav.requestQuote }
+      : undefined;
 
   return (
     <>
@@ -233,8 +251,8 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
           {i === formAfter && service.inlineBooking ? (
             <section id={INLINE_BOOKING_ID} aria-labelledby={`${INLINE_BOOKING_ID}-title`} className={`scroll-mt-24 py-(--space-section) ${TONES[(formAfter + 1) % 2] === "warm" ? "bg-warm" : ""}`}>
               <div className="container-page grid-page">
-                <div className="col-span-4 md:col-span-8 xl:col-span-7">
-                  <div className="max-w-[640px]">
+                <div className="col-span-4 md:col-span-8 xl:col-span-12">
+                  <div className="max-w-[640px] lg:max-w-none">
                     <BookingSection
                       params={{}}
                       fixed={{
@@ -273,7 +291,7 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
         finalSectionId={FINAL_ID}
         source={`${source}-sticky`}
         service={bookService}
-        primary={isQuote ? { href: quoteHref(quoteService, `${source}-sticky`), label: d.nav.requestQuote } : undefined}
+        primary={stickyPrimary}
       />
     </>
   );

@@ -297,6 +297,7 @@ export const SERVICE_PAGES_BN: ServiceContent[] = [
     secondary: "whatsapp",
     inlineBooking: {
       title: "পর্দার পিকআপ বুক করুন",
+      cta: "পর্দার পিকআপ বুক করুন",
       intro: "কয়টি প্যানেল আছে মোটামুটি জানান আর পিকআপের সময় বেছে নিন। পিকআপ আর দাম নিশ্চিত করতে আমরা ফোন করব।",
     },
     glance: {
