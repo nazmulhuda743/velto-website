@@ -93,11 +93,11 @@ export function routineInput(weekday: string, window: string, service: string, n
 const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const WINDOWS_EN: Record<RoutineWindow, string> = { morning: "morning", afternoon: "afternoon", evening: "evening" };
 
-/** Managers' phone alert for a new (or changed) routine request. */
-export function routinePush(r: Pick<Routine, "weekday" | "window" | "change">, name: string, siteUrl: string) {
+/** Managers' phone alert for a new (or changed) routine request; a tap opens Tasks in the Velto app (owner 2026-12-17). */
+export function routinePush(r: Pick<Routine, "weekday" | "window" | "change">, name: string) {
   return {
     title: r.change ? "🔁 Routine change requested" : "🔁 New routine pickup request",
     body: `${name.trim().slice(0, 40)} · every ${DAYS_EN[r.weekday]} ${WINDOWS_EN[r.window]}. Confirm on WhatsApp, then activate.`,
-    url: `${siteUrl.replace(/\/+$/, "")}/admin/requests#routines`,
+    url: "/tasks",
   };
 }

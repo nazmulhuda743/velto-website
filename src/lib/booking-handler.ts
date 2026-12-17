@@ -101,7 +101,7 @@ export async function handleBooking(input: Record<string, unknown>, requestId: s
   try {
     const result = await gateway.createBooking(parsed.value, context.value);
     // Tell the managers now, after the response is sent (best effort).
-    after(() => notifyNewRequest(newRequestPush("booking", { name: parsed.value.name, area: parsed.value.area, when: parsed.value.preferredPickup, service: parsed.value.service }, SITE_URL)));
+    after(() => notifyNewRequest(newRequestPush("booking", { name: parsed.value.name, area: parsed.value.area, when: parsed.value.preferredPickup, service: parsed.value.service }, result.reference)));
     return NextResponse.json(
       { ok: true as const, reference: result.reference, requestId },
       { headers: { "Cache-Control": "no-store" } },

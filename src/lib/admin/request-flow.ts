@@ -226,12 +226,16 @@ const serviceWords = (slug: string | undefined) => {
   return t ? t[0].toUpperCase() + t.slice(1) : "";
 };
 
-/** The push staff get for a new website request: short enough for a lock screen. */
-export function newRequestPush(kind: "booking" | "quote", f: { name: string; area: string; when?: string; service?: string }, siteUrl: string, now: number | Date = Date.now()) {
+/**
+ * The push staff get for a new website request: short enough for a lock screen. Owner 2026-12-17 ("as soon as it lands
+ * … open a task with all the details"): a tap opens the request's task in the Velto app (`/tasks?web=WEB-…`; the app
+ * finds the task by its reference). The app's push function accepts only in-app paths, so the link is a path.
+ */
+export function newRequestPush(kind: "booking" | "quote", f: { name: string; area: string; when?: string; service?: string }, reference: string | null, now: number | Date = Date.now()) {
   const bits = [f.name.trim().slice(0, 40), f.area.trim().slice(0, 40), (f.when ?? "").trim().slice(0, 40), serviceWords(f.service)].filter(Boolean);
   return {
     title: kind === "booking" ? "🧺 New pickup booking" : "📐 New quote request",
     body: `${bits.join(" · ")}. ${callAsk(now)}`,
-    url: `${siteUrl.replace(/\/+$/, "")}/admin/requests?stage=new`,
+    url: reference && /^WEB-[A-Z0-9]{8}$/.test(reference) ? `/tasks?web=${reference}` : "/tasks",
   };
 }

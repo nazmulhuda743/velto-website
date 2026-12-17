@@ -13,7 +13,6 @@ import {
   type ValidationIssue,
 } from "@/lib/integrations/ops/validation";
 import { readBoundedJson } from "@/lib/security/json-request";
-import { SITE_URL } from "@/lib/site-url";
 import { notifyNewRequest } from "@/lib/admin/dispatch";
 import { newRequestPush } from "@/lib/admin/request-flow";
 
@@ -54,7 +53,7 @@ export async function POST(request: NextRequest) {
   try {
     const result = await gateway.createQuote(parsed.value, context.value);
     // Tell the managers now, after the response is sent (best effort).
-    after(() => notifyNewRequest(newRequestPush("quote", { name: parsed.value.name, area: parsed.value.area, service: parsed.value.service }, SITE_URL)));
+    after(() => notifyNewRequest(newRequestPush("quote", { name: parsed.value.name, area: parsed.value.area, service: parsed.value.service }, result.reference)));
     return NextResponse.json(
       { ok: true as const, reference: result.reference, requestId },
       { headers: { "Cache-Control": "no-store" } },
