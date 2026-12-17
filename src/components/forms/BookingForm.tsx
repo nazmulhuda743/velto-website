@@ -133,6 +133,7 @@ const inputHeight = "h-[54px] md:h-[52px]";
 
 function Group({
   step,
+  total = 4,
   id,
   title,
   hint,
@@ -141,10 +142,12 @@ function Group({
   children,
 }: {
   step: number;
+  /** How many steps the form has: 4, or 3 when the service is fixed by the page. */
+  total?: number;
   id?: string;
   title: string;
   hint?: string;
-  /** "Step {n} of 4: " in the page language. */
+  /** "Step {n} of {total}: " in the page language. */
   stepOf: string;
   locale: Locale;
   children: ReactNode;
@@ -157,7 +160,7 @@ function Group({
             {localDigits(step, locale)}
           </span>
           <span>
-            <span className="sr-only">{fill(stepOf, { n: step }, locale)}</span>
+            <span className="sr-only">{fill(stepOf, { n: step, total }, locale)}</span>
             {title}
           </span>
         </span>
@@ -354,6 +357,7 @@ export function BookingForm({
   common: c,
   intro,
   initialService,
+  fixed,
   presetNote,
   previewOutcome,
   initialContact,
@@ -376,6 +380,12 @@ export function BookingForm({
   /** Page heading copy. The form owns the h1 so the success state can replace it. */
   intro: ReactNode;
   initialService?: string;
+  /**
+   * The form placed on a service page for one service (curtains): that service is set and its
+   * choice step hidden, the heading is the page section's h2 (the page has its own h1), and
+   * drafts aren't offered or saved (they belong to /book).
+   */
+  fixed?: { service: string; title: string; headingId: string };
   /** Came from Regular Pickup or Express: prefill the instructions (no separate contract field). */
   presetNote?: string;
   /** Development-only: simulates the adapter result to QA success/error UI. Never set in production. */
@@ -409,7 +419,7 @@ export function BookingForm({
 }) {
   const locale = useLocale();
   const [initialItems] = useState(() => repeatItems.map((r) => repeatLine(r.item, r.service, r.quantity, r.listed)));
-  const service = initialService && BOOKING_SERVICES.includes(initialService) ? initialService : null;
+  const service = fixed ? fixed.service : initialService && BOOKING_SERVICES.includes(initialService) ? initialService : null;
   const [s, setS] = useState<FormState>({
     service,
     // Repeating an order: its lines, and the services they use; otherwise the page's service.
@@ -455,15 +465,15 @@ export function BookingForm({
   // A booking started earlier on this device and not sent: offer to continue it (not over a repeat order).
   const storedDraft = useSyncExternalStore(noSubscribe, readStoredDraft, () => null);
   const night = useNightDhaka();
-  const draft = useMemo(() => (initialItems.length ? null : readDraft(storedDraft)), [storedDraft, initialItems.length]);
+  const draft = useMemo(() => (fixed || initialItems.length ? null : readDraft(storedDraft)), [fixed, storedDraft, initialItems.length]);
   const [draftChoice, setDraftChoice] = useState<"pending" | "done">("pending");
   const draftOffer = draft && draftChoice === "pending" ? draft : null;
   // Keep the unsent booking in this browser as the visitor types (never photos or the pickup window).
   useEffect(() => {
-    if (!started.current || status.state === "success") return;
+    if (fixed || !started.current || status.state === "success") return;
     const id = window.setTimeout(() => writeStoredDraft(makeDraft(s)), 500);
     return () => window.clearTimeout(id);
-  }, [s, status.state]);
+  }, [fixed, s, status.state]);
 
   const continueDraft = (d: BookingDraft) => {
     started.current = true;
@@ -580,7 +590,7 @@ export function BookingForm({
     if (result.ok) {
       // `pickup`: "booked" when a live pickup window was reserved (Meta Schedule), else a preferred time.
       if (!previewOutcome) track("booking_success", { service: bookingService(s), pickup: s.pickup?.booked ? "booked" : "requested" });
-      writeStoredDraft(null);
+      if (!fixed) writeStoredDraft(null);
       setStatus({ state: "success", reference: result.reference });
     } else if (result.code === "slot_unavailable") {
       // Someone took the last place a moment ago: nothing was booked. Reload and ask again.
@@ -598,6 +608,7 @@ export function BookingForm({
     return (
       <BookingSuccess
         headingRef={successRef}
+        heading={fixed ? { as: "h2", id: fixed.headingId } : undefined}
         state={s}
         reference={status.reference}
         t={t}
@@ -613,6 +624,9 @@ export function BookingForm({
   }
 
   const submitting = status.state === "submitting";
+  // With the service fixed by the page, its choice step is hidden: the others count from 1.
+  const steps = fixed ? 3 : 4;
+  const step = (n: number) => (fixed ? n - 1 : n);
   const errorList = FIELD_ORDER.filter((k) => errors[k]);
   const errorCount = errorList.length;
   const earliest = earliestBackBy(s);
@@ -620,15 +634,21 @@ export function BookingForm({
 
   return (
     <>
-      <h1 id="page-title" className="t-h1 text-navy">
-        {t.title}
-      </h1>
+      {fixed ? (
+        <h2 id={fixed.headingId} className="t-h2 text-navy">
+          {fixed.title}
+        </h2>
+      ) : (
+        <h1 id="page-title" className="t-h1 text-navy">
+          {t.title}
+        </h1>
+      )}
       <p className="mt-3 t-body text-body md:mt-4 md:t-body-lg">{intro}</p>
       <div className="mt-8 md:mt-10">
         <form
           noValidate
           onSubmit={onSubmit}
-          aria-labelledby="page-title"
+          aria-labelledby={fixed ? fixed.headingId : "page-title"}
           className="space-y-6 [&_input]:scroll-mt-32 [&_select]:scroll-mt-32 [&_textarea]:scroll-mt-32"
         >
           {errorList.length ? (
@@ -670,22 +690,24 @@ export function BookingForm({
               </div>
             </div>
           ) : null}
-          <Group step={1} title={t.servicesTitle} stepOf={t.stepOf} locale={locale}>
-            <p id="booking-services-label" className="sr-only">
-              {t.servicesTitle}
-            </p>
-            <ServiceCards
-              t={t}
-              services={s.services}
-              onServices={(v) => {
-                itemsOpened();
-                update("services", v);
-              }}
-              describedBy={errors.what ? "booking-what-error" : undefined}
-            />
-          </Group>
+          {fixed ? null : (
+            <Group step={1} title={t.servicesTitle} stepOf={t.stepOf} locale={locale}>
+              <p id="booking-services-label" className="sr-only">
+                {t.servicesTitle}
+              </p>
+              <ServiceCards
+                t={t}
+                services={s.services}
+                onServices={(v) => {
+                  itemsOpened();
+                  update("services", v);
+                }}
+                describedBy={errors.what ? "booking-what-error" : undefined}
+              />
+            </Group>
+          )}
 
-          <Group step={2} id="booking-items" title={t.whatTitle} hint={chosen.length ? t.itemsHint : undefined} stepOf={t.stepOf} locale={locale}>
+          <Group step={step(2)} total={steps} id="booking-items" title={t.whatTitle} hint={chosen.length ? t.itemsHint : undefined} stepOf={t.stepOf} locale={locale}>
             {chosen.length ? (
               chosen.map((slug) => (
                 <ServiceItems
@@ -749,7 +771,7 @@ export function BookingForm({
             />
           </Group>
 
-          <Group step={3} title={t.youTitle} stepOf={t.stepOf} locale={locale}>
+          <Group step={step(3)} total={steps} title={t.youTitle} stepOf={t.stepOf} locale={locale}>
             <TextField
               id="booking-name"
               name="name"
@@ -846,7 +868,7 @@ export function BookingForm({
             />
           </Group>
 
-          <Group step={4} id="booking-pickup" title={t.pickupTitle} stepOf={t.stepOf} locale={locale}>
+          <Group step={step(4)} total={steps} id="booking-pickup" title={t.pickupTitle} stepOf={t.stepOf} locale={locale}>
             <PickupWindows
               sector={s.sector === OUTSIDE ? "" : s.sector}
               outside={s.sector === OUTSIDE}

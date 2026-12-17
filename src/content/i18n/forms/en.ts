@@ -281,7 +281,7 @@ export const formsEn = {
     /** Pickup day and part of the day: required; the Velto team calls to confirm the exact time. */
     days: { today: "Today", tomorrow: "Tomorrow", other: "Pick a date" } as Record<string, string>,
     slots: { morning: "Morning", afternoon: "Afternoon", evening: "Evening", night: "Night" } as Record<string, string>,
-    stepOf: "Step {n} of 4: ",
+    stepOf: "Step {n} of {total}: ",
     errors: {
       what: "Choose a service, or tell us what to pick up.",
       sector: "Choose your sector.",

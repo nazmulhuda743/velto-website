@@ -69,6 +69,7 @@ export function WhatsAppFallback({
 
 export function BookingSuccess({
   headingRef,
+  heading,
   state,
   reference,
   t,
@@ -81,6 +82,8 @@ export function BookingSuccess({
   base,
 }: {
   headingRef: Ref<HTMLHeadingElement>;
+  /** On a service page the form's section heading is an h2 with its own id (the page has an h1). */
+  heading?: { as: "h2"; id: string };
   state: FormState;
   reference?: string;
   t: Text;
@@ -112,9 +115,15 @@ export function BookingSuccess({
   return (
     <div data-booking-success>
       <SuccessMark />
-      <h1 id="page-title" ref={headingRef} tabIndex={-1} className="scroll-mt-32 t-h1 text-navy focus:outline-none">
-        {state.pickup?.booked ? t.successTitleBooked : t.successTitle}
-      </h1>
+      {heading ? (
+        <h2 id={heading.id} ref={headingRef} tabIndex={-1} className="scroll-mt-32 t-h2 text-navy focus:outline-none">
+          {state.pickup?.booked ? t.successTitleBooked : t.successTitle}
+        </h2>
+      ) : (
+        <h1 id="page-title" ref={headingRef} tabIndex={-1} className="scroll-mt-32 t-h1 text-navy focus:outline-none">
+          {state.pickup?.booked ? t.successTitleBooked : t.successTitle}
+        </h1>
+      )}
       <p className="mt-3 t-body text-body md:mt-4 md:t-body-lg">{state.pickup?.booked ? format(t.successBodyBooked, { name: firstName, when }) : format(night ? t.successBodyNight : t.successBody, { name: firstName })}</p>
 
       <dl className="mt-7 border-t border-navy">

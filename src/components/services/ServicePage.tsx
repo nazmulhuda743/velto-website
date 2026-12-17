@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { BookingSection } from "@/components/forms/BookingSection";
 import Link from "@/components/i18n/Link";
 import { keepTogether } from "@/lib/text/keep-together";
 import { FAQ, FAQS, FAQS_BN, FAQ_KEYS, type FAQItem } from "@/components/home/FAQ";
@@ -19,6 +21,8 @@ import { fill, localizeHref, type Locale } from "@/lib/i18n/config";
 import { getLocale, serviceArea } from "@/lib/i18n/server";
 
 const FINAL_ID = "book";
+/** The section holding the page's own pickup booking form (curtains). */
+const INLINE_BOOKING_ID = "book-pickup";
 const TONES = ["warm", "white"] as const;
 
 const toFAQ = (ref: FAQRef, shared: FAQItem[]): FAQItem =>
@@ -171,6 +175,12 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
             </WhatsAppButton>
           );
 
+  // The pickup booking form sits right after the prices (owner, 17 Dec 2026: curtains), as one more
+  // section in the warm/white rhythm: the sections after it shift by one so no two neighbours match.
+  const formAfter = service.inlineBooking ? service.blocks.findIndex((b) => b.type === "prices") : -1;
+  const slots = service.blocks.length + (formAfter >= 0 ? 1 : 0);
+  const toneAt = (i: number) => TONES[(i + (formAfter >= 0 && i > formAfter ? 1 : 0)) % 2];
+
   const primaryOverride = isQuote
     ? { href: quoteHref(quoteService, `${source}-final`), label: d.nav.requestQuote, helper: t.quoteHelper }
     : undefined;
@@ -211,23 +221,44 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
       <AtAGlance service={service} locale={locale} />
 
       {service.blocks.map((block, i) => (
-        <ServiceBlockView
-          key={`${block.type}-${i}`}
-          block={block}
-          id={`${block.type}-${i}-title`}
-          tone={TONES[i % 2]}
-          serviceName={service.name}
-          // Two blocks of the same kind in a row share one section label, not the same label twice.
-          continued={i > 0 && service.blocks[i - 1].type === block.type}
-        />
+        <Fragment key={`${block.type}-${i}`}>
+          <ServiceBlockView
+            block={block}
+            id={`${block.type}-${i}-title`}
+            tone={toneAt(i)}
+            serviceName={service.name}
+            // Two blocks of the same kind in a row share one section label, not the same label twice.
+            continued={i > 0 && service.blocks[i - 1].type === block.type}
+          />
+          {i === formAfter && service.inlineBooking ? (
+            <section id={INLINE_BOOKING_ID} aria-labelledby={`${INLINE_BOOKING_ID}-title`} className={`scroll-mt-24 py-(--space-section) ${TONES[(formAfter + 1) % 2] === "warm" ? "bg-warm" : ""}`}>
+              <div className="container-page grid-page">
+                <div className="col-span-4 md:col-span-8 xl:col-span-7">
+                  <div className="max-w-[640px]">
+                    <BookingSection
+                      params={{}}
+                      fixed={{
+                        service: service.slug,
+                        title: service.inlineBooking.title,
+                        intro: service.inlineBooking.intro,
+                        headingId: `${INLINE_BOOKING_ID}-title`,
+                        returnTo: `${path}#${INLINE_BOOKING_ID}`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
+        </Fragment>
       ))}
 
-      <ServiceReviews service={service} tone={TONES[service.blocks.length % 2]} locale={locale} />
+      <ServiceReviews service={service} tone={TONES[slots % 2]} locale={locale} />
 
       <FAQ
         title={service.faq.title}
         items={service.faq.items.map((ref) => toFAQ(ref, shared))}
-        className={TONES[service.blocks.length % 2] === "warm" ? "" : "bg-warm"}
+        className={TONES[slots % 2] === "warm" ? "" : "bg-warm"}
       />
 
       <FinalBookingCTA

@@ -295,6 +295,10 @@ export const SERVICE_PAGES_BN: ServiceContent[] = [
     image: IMAGES.household,
     primary: "quote",
     secondary: "whatsapp",
+    inlineBooking: {
+      title: "পর্দার পিকআপ বুক করুন",
+      intro: "কয়টি প্যানেল আছে মোটামুটি জানান আর পিকআপের সময় বেছে নিন। পিকআপ আর দাম নিশ্চিত করতে আমরা ফোন করব।",
+    },
     glance: {
       pricing: "প্রতি বর্গফুট, সাধারণ বা ভারী রেটে। পিকআপের আগে দাম নিশ্চিত করা হয়",
       turnaround: "প্রতিদিনের লন্ড্রির চেয়ে বেশি সময় লাগতে পারে। কোটেশনের সাথে জানানো হয়",

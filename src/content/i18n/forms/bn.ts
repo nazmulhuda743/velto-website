@@ -269,7 +269,7 @@ export const formsBn: FormText = {
     },
     days: { today: "আজ", tomorrow: "আগামীকাল", other: "তারিখ বেছে নিন" },
     slots: { morning: "সকাল", afternoon: "দুপুর", evening: "বিকেল–সন্ধ্যা", night: "রাত" },
-    stepOf: "ধাপ {n} / ৪: ",
+    stepOf: "ধাপ {n} / {total}: ",
     errors: {
       what: "একটি সার্ভিস বেছে নিন, অথবা কী নিতে হবে লিখুন।",
       sector: "আপনার সেক্টর বেছে নিন।",
