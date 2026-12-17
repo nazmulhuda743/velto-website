@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { revalidateCustomer } from "./revalidate";
 import { notifyNewRequest } from "@/lib/admin/dispatch";
 import { loginRedirectPath } from "@/lib/i18n/server";
-import { SITE_URL } from "@/lib/site-url";
 import { parseRoutine, routineInput, routinePush } from "../routine";
 import { getCustomerSession } from "./portal";
 import { customerSupabase } from "./supabase";
@@ -39,7 +38,7 @@ export async function routineAction(_prev: RoutineState, form: FormData): Promis
     const routine = parseRoutine(result.routine);
     const session = await getCustomerSession();
     const name = session.kind === "customer" && session.account.state === "ready" ? session.account.fullName : "A customer";
-    if (routine) after(() => notifyNewRequest(routinePush(routine, name, SITE_URL)));
+    if (routine) after(() => notifyNewRequest(routinePush(routine, name)));
   }
   revalidateCustomer();
   return { status: "done" };

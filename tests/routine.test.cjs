@@ -29,11 +29,11 @@ test("routine form values are checked before they reach the database", () => {
 });
 
 test("managers get a short alert that says what to do", () => {
-  const p = routinePush({ weekday: 6, window: "afternoon", change: false }, "Nusrat Jahan", "https://www.velto.com.bd/");
+  const p = routinePush({ weekday: 6, window: "afternoon", change: false }, "Nusrat Jahan");
   assert.match(p.title, /New routine pickup request/);
   assert.equal(p.body, "Nusrat Jahan · every Saturday afternoon. Confirm on WhatsApp, then activate.");
-  assert.equal(p.url, "https://www.velto.com.bd/admin/requests#routines");
-  assert.match(routinePush({ weekday: 1, window: "morning", change: true }, "A", "https://x").title, /change/i);
+  assert.equal(p.url, "/tasks");
+  assert.match(routinePush({ weekday: 1, window: "morning", change: true }, "A").title, /change/i);
 });
 
 test("the routine WhatsApp message names the day and time in both languages", () => {
