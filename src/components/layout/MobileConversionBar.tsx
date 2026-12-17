@@ -24,7 +24,7 @@ export function MobileConversionBar({
   source?: string;
   service?: string;
   /** Overrides the primary action (quote-first service pages). */
-  primary?: { href: string; label: string };
+  primary?: { href: string; label: string; event?: string };
 }) {
   const t = dictionary(useLocale()).common;
   const [typing, setTyping] = useState(false);
@@ -92,7 +92,7 @@ export function MobileConversionBar({
         <Link
           href={primary?.href ?? bookHref(source, service)}
           className="inline-flex h-11 flex-[7] items-center justify-center rounded-md bg-action text-[15px] font-semibold tracking-[-0.005em] text-white active:bg-action-active"
-          data-analytics={primary ? undefined : "book_pickup_click"}
+          data-analytics={primary ? primary.event : "book_pickup_click"}
           data-placement="mobile_sticky"
         >
           {primary?.label ?? t.bookPickup}

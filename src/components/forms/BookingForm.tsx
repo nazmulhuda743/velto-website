@@ -632,19 +632,23 @@ export function BookingForm({
   const earliest = earliestBackBy(s);
   const words = pageWords(t, c, locale);
 
+  // On a service page (fixed) the desktop layout is two columns: the heading and intro stay in view
+  // on the left while the steps run down the right. Phones and /book keep the single column.
   return (
-    <>
-      {fixed ? (
-        <h2 id={fixed.headingId} className="t-h2 text-navy">
-          {fixed.title}
-        </h2>
-      ) : (
-        <h1 id="page-title" className="t-h1 text-navy">
-          {t.title}
-        </h1>
-      )}
-      <p className="mt-3 t-body text-body md:mt-4 md:t-body-lg">{intro}</p>
-      <div className="mt-8 md:mt-10">
+    <div className={fixed ? "lg:grid lg:grid-cols-12 lg:gap-x-6" : "contents"}>
+      <div className={fixed ? "lg:sticky lg:top-[calc(120px+var(--promo-h,0px))] lg:col-span-4 lg:self-start" : "contents"}>
+        {fixed ? (
+          <h2 id={fixed.headingId} className="t-h2 text-navy">
+            {fixed.title}
+          </h2>
+        ) : (
+          <h1 id="page-title" className="t-h1 text-navy">
+            {t.title}
+          </h1>
+        )}
+        <p className="mt-3 t-body text-body md:mt-4 md:t-body-lg">{intro}</p>
+      </div>
+      <div className={`mt-8 md:mt-10 ${fixed ? "lg:col-span-7 lg:col-start-6 lg:mt-0" : ""}`}>
         <form
           noValidate
           onSubmit={onSubmit}
@@ -1028,6 +1032,6 @@ export function BookingForm({
           </div>
         </form>
       </div>
-    </>
+    </div>
   );
 }

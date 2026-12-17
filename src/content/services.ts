@@ -100,7 +100,7 @@ export type ServiceContent = {
    * A pickup booking form placed on the page, right after its prices (owner, 17 Dec 2026: curtains).
    * The booking form with this service set and its choice step hidden.
    */
-  inlineBooking?: { title: string; intro: string };
+  inlineBooking?: { title: string; intro: string; /** The page's Book buttons, which jump to the form. */ cta: string };
   /**
    * "At a glance" band under the hero (S1). Restates facts already on the page
    * (overviewFact, the former hero facts, whenToChoose); never a new claim.
@@ -388,6 +388,7 @@ export const SERVICE_PAGES: ServiceContent[] = [
     secondary: "whatsapp",
     inlineBooking: {
       title: "Book a curtain pickup",
+      cta: "Book a Curtain Pickup",
       intro: "Tell us roughly how many panels you have and choose a pickup time. We call to confirm the pickup and the price.",
     },
     glance: { pricing: "Per sq ft, normal or heavy rate. Amount confirmed before pickup", turnaround: "Can take longer than everyday laundry. Confirmed with your quote", bestFor: "Curtains from any room, normal or heavy." },
