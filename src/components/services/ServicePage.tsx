@@ -181,7 +181,7 @@ export async function ServicePage({ service }: { service: ServiceContent }) {
       : service.secondary === "quote"
         ? quote("service_hero", "secondary", `${source}-secondary`)
         : (
-            <WhatsAppButton href={WHATSAPP_URL} placement="service_hero" className="flex-1 max-md:px-3 md:flex-none">
+            <WhatsAppButton href={WHATSAPP_URL} placement="service_hero" className={stacked ? "" : "flex-1 max-md:px-3 md:flex-none"}>
               {d.common.whatsapp}
             </WhatsAppButton>
           );

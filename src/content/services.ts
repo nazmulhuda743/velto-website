@@ -380,8 +380,7 @@ export const SERVICE_PAGES: ServiceContent[] = [
     h1: "Curtain cleaning, priced by the square foot.",
     h1Highlight: "priced by the square foot",
     intro: [
-      "Velto prices curtains per square foot, with separate rates for normal and heavy curtains. Tell us how many panels you have and roughly how big they are. We'll help you work out the price and confirm it when measurement or condition needs checking.",
-      "We take the curtains down at your home when we collect them and hang them back up when we return them. There is no extra charge for this.",
+      "Separate rates for normal and heavy curtains. We take them down at pickup and hang them back up on return, at no extra charge.",
     ],
     image: IMAGES.household,
     primary: "quote",
